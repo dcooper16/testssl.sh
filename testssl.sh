@@ -6844,7 +6844,7 @@ run_cipherlists() {
 
      ossl_good_ciphers='AESGCM:CHACHA20:CamelliaGCM:AESCCM:ARIAGCM:!aNULL'
      # grep -E 'AEAD|CECPQ1' etc/cipher-mapping.txt | grep -Ev 'Au=None|TLSv1.3'
-     good_ciphers="00,9E, 00,9F, 00,A2, 00,A3, 00,AA, 00,AB, C0,2B, C0,2C, C0,2F, C0,30, C0,52, C0,53, C0,56, C0,57, C0,5C, C0,5D, C0,60, C0,61, C0,6C, C0,6D, C0,7C, C0,7D, C0,80, C0,81, C0,86, C0,87, C0,8A, C0,8B, C0,90, C0,91, C0,9E, C0,9F, C0,A2, C0,A3, C0,A6, C0,A7, C0,AA, C0,AB, C0,AC, C0,AD, C0,AE, C0,AF, CC,13, CC,14, CC,15, CC,A8, CC,A9, CC,AA, CC,AC, CC,AD, 00,9C, 00,9D, 00,A0, 00,A1, 00,A4, 00,A5, 00,A8, 00,A9, 00,AC, 00,AD, C0,2D, C0,2E, C0,31, C0,32, C0,50, C0,51, C0,54, C0,55, C0,58, C0,59, C0,5E, C0,5F, C0,62, C0,63, C0,6A, C0,6B, C0,6E, C0,6F, C0,7A, C0,7B, C0,7E, C0,7F, C0,82, C0,83, C0,88, C0,89, C0,8C, C0,8D, C0,8E, C0,8F, C0,92, C0,93, C0,9C, C0,9D, C0,A0, C0,A1, C0,A4, C0,A5, C0,A8, C0,A9, CC,AB, CC,AE, 16,B7, 16,B8, 16,B9, 16,BA, 00,FF"
+     good_ciphers="00,9E, 00,9F, 00,A2, 00,A3, 00,AA, 00,AB, C0,2B, C0,2C, C0,2F, C0,30, C0,52, C0,53, C0,56, C0,57, C0,5C, C0,5D, C0,60, C0,61, C0,6C, C0,6D, C0,7C, C0,7D, C0,80, C0,81, C0,86, C0,87, C0,8A, C0,8B, C0,90, C0,91, C0,9E, C0,9F, C0,A2, C0,A3, C0,A6, C0,A7, C0,AA, C0,AB, C0,AC, C0,AD, C0,AE, C0,AF, CC,13, CC,14, CC,15, CC,A8, CC,A9, CC,AA, CC,AC, CC,AD, 00,9C, 00,9D, 00,A0, 00,A1, 00,A4, 00,A5, 00,A8, 00,A9, 00,AC, 00,AD, C0,2D, C0,2E, C0,31, C0,32, C0,50, C0,51, C0,54, C0,55, C0,58, C0,59, C0,5E, C0,5F, C0,62, C0,63, C0,6A, C0,6B, C0,6E, C0,6F, C0,7A, C0,7B, C0,7E, C0,7F, C0,82, C0,83, C0,88, C0,89, C0,8C, C0,8D, C0,8E, C0,8F, C0,92, C0,93, C0,9C, C0,9D, C0,A0, C0,A1, C0,A4, C0,A5, C0,A8, C0,A9, CC,AB, CC,AE, 16,B7, 16,B8, 16,B9, 16,BA, EE,01, 00,FF"
 
      ossl_strong_ciphersuites="TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_CCM_SHA256:TLS_AES_128_CCM_8_SHA256:TLS_SM4_GCM_SM3:TLS_SM4_CCM_SM3"
      # grep AEAD etc/cipher-mapping.txt | grep -E 'TLSv1.3'
@@ -16889,6 +16889,8 @@ prepare_tls_clienthello() {
                             [[ "$part2" == 0x14 ]]; then
                               ecc_cipher_suite_found=true && break
                          fi
+                    elif [[ "$part1" == "0xee" ]] && [[ "$part2" == "0x01" ]]; then
+                         ecc_cipher_suite_found=true && break
                     fi
                done
           fi
@@ -16914,19 +16916,19 @@ prepare_tls_clienthello() {
           if [[ 0x$tls_low_byte -le 0x03 ]]; then
                extension_signature_algorithms="
                00, 0d,                    # Type: signature_algorithms , see RFC 5246 and RFC 8422
-               00, 30, 00,2e,             # lengths
+               00, 34, 00,32,             # lengths
                06,01, 06,02, 06,03, 05,01, 05,02, 05,03, 04,01, 04,02, 04,03,
                03,01, 03,02, 03,03, 02,01, 02,02, 02,03,
-               08,04, 08,05, 08,06, 08,07, 08,08, 08,09, 08,0a, 08,0b"
+               08,04, 08,05, 08,06, 08,07, 08,08, 08,09, 08,0a, 08,0b, 06,0f, 06,10"
           else
                extension_signature_algorithms="
                00, 0d,                    # Type: signature_algorithms , see RFC 9846
-               00, 48, 00, 46,            # lengths
+               00, 4c, 00, 4a,            # lengths
                04,03, 05,03, 06,03, 08,04, 08,05, 08,06, 04,01, 05,01,
                06,01, 08,09, 08,0a, 08,0b, 08,07, 08,08, 02,01, 02,03,
-               07,08, 09,04, 09,05, 09,06, 08,1a, 08,1b, 08,1c, 09,11,
-               09,12, 09,13, 09,14, 09,15, 09,16, 09,17, 09,18, 09,19,
-               09,1a, 09,1b, 09,1c"
+               07,08, 09,04, 09,05, 09,06, 08,1a, 08,1b, 08,1c, 06,0f,
+               06,10, 09,11, 09,12, 09,13, 09,14, 09,15, 09,16, 09,17, 
+               09,18, 09,19, 09,1a, 09,1b, 09,1c"
           fi
 
           extension_heartbeat="
